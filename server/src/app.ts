@@ -38,7 +38,7 @@ export function createApp(store: TicketStore, secret: string) {
   app.use(express.json({ limit: '32kb' }));
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    const allowed = (process.env.FRONTEND_ORIGIN || 'http://localhost:5173').split(',');
+    const allowed = (process.env.FRONTEND_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173').split(',');
     if (origin && allowed.includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
