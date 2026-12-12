@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { TicketStore } from '../src/store.ts';
 
 const future = () => new Date(Date.now() + 86_400_000).toISOString();
@@ -55,4 +58,22 @@ test('search filters upcoming events by multiple fields and ranges', () => {
   const { store, event } = setup();
   assert.deepEqual(store.searchEvents({ name: 'music', category: 'concert', minPrice: 1500, maxPrice: 1500 }).map(e => e.id), [event.id]);
   assert.equal(store.searchEvents({ venue: 'elsewhere' }).length, 0);
+});
+
+test('a file database keeps events and bookings after reopening', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'encore-test-'));
+  const path = join(directory, 'tickets.db');
+  try {
+    let db = new DatabaseSync(path);
+    let store = new TicketStore(db);
+    const user = store.register('persistent@example.com', 'password-123');
+    const event = store.createEvent({ code: 'PERSIST', name: 'Persistent', venue: 'Hall', category: 'theatre', startsAt: future(), priceCents: 200, seatsAvailable: 4 });
+    store.book(user.id, event.id, 1);
+    db.close();
+    db = new DatabaseSync(path);
+    store = new TicketStore(db);
+    assert.equal(store.getEvent(event.id)?.seatsAvailable, 3);
+    assert.equal(store.getBookings(user.id)[0].eventName, 'Persistent');
+    db.close();
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });

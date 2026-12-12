@@ -14,7 +14,7 @@ test('HTTP auth, admin permissions, booking and cancellation flow', async () => 
     const port = (server.address() as { port: number }).port;
     const request = async (path: string, method = 'GET', body?: unknown, token?: string) => {
       const response = await fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
-      return { status: response.status, data: await response.json() };
+      return { status: response.status, data: response.status === 204 ? null : await response.json() };
     };
     const registration = await request('/api/auth/register', 'POST', { email: 'user@example.com', password: 'password-123', role: 'admin' });
     assert.equal(registration.status, 201);
@@ -33,5 +33,12 @@ test('HTTP auth, admin permissions, booking and cancellation flow', async () => 
     assert.equal((await request('/api/bookings/me', 'GET', undefined, userToken)).data.length, 1);
     assert.equal((await request(`/api/bookings/${booked.data.id}/cancel`, 'POST', {}, userToken)).data.status, 'cancelled');
     assert.equal((await request('/api/events', 'GET', undefined, userToken)).data[0].seatsAvailable, 3);
+    assert.equal((await request(`/api/events/${event.data.id}/add-seats`, 'POST', { seats: 2 }, userToken)).status, 403);
+    assert.equal((await request(`/api/events/${event.data.id}/add-seats`, 'POST', { seats: 2 }, adminToken)).data.seatsAvailable, 5);
+    assert.equal((await request(`/api/events/${event.data.id}`, 'PUT', { name: 'Updated Stage Show' }, adminToken)).data.name, 'Updated Stage Show');
+    assert.equal((await request(`/api/events/${event.data.id}`, 'DELETE', undefined, userToken)).status, 403);
+    assert.equal((await request(`/api/events/${event.data.id}`, 'DELETE', undefined, adminToken)).status, 204);
+    assert.equal((await request('/api/events', 'GET', undefined, userToken)).data.length, 0);
+    assert.equal((await request('/api/bookings/me', 'GET', undefined, userToken)).data[0].eventName, 'Updated Stage Show');
   } finally { server.close(); db.close(); }
 });

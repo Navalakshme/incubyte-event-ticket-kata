@@ -66,7 +66,7 @@ Prices are stored and sent as **integer cents** (`priceCents`, `minPrice`, `maxP
 
 Run `cd server && npm test && npm run typecheck`. For coverage, run `node --experimental-test-coverage --test test/*.test.ts` from `server/`.
 
-Tested on 12 December 2026 with Node 26.13.1: **6 tests passed**, TypeScript checks passed, and the client production build passed. Backend coverage: **91.80% lines**, **75.00% branches**, **88.64% functions**. Tests include unique codes, invalid ticket counts, booking price snapshots, cancellation authorization and double-cancel prevention, past events, search, registration role protection, admin restrictions, and an end-to-end HTTP booking flow. The commit history shows tests failing before implementation, then passing.
+Tested on 12 December 2026 with Node 26.13.1: **7 tests passed**, TypeScript checks passed, and the client production build passed. Backend coverage: **95.90% lines**, **75.45% branches**, **100.00% functions**. Tests include unique codes, invalid ticket counts, booking price snapshots, cancellation authorization and double-cancel prevention, past events, search, persistence after reopening the database, registration role protection, admin restrictions, and an end-to-end HTTP booking flow. The commit history shows tests failing before implementation, then passing.
 
 ## Screenshots
 
