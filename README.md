@@ -1,16 +1,16 @@
 # Encore — Event Ticket Booking System
 
-A responsive event discovery and booking application built for the Incubyte TDD kata. Users register, search upcoming events, book tickets, see their bookings, and cancel before the event begins. Admins create and maintain the lineup. The API stores users, events, and bookings in a persistent SQLite database.
+A responsive event discovery and booking application built for the Incubyte TDD kata. Users register, search upcoming events, book tickets, see their bookings, and cancel before the event begins. Admins create and maintain the lineup. The local API uses persistent SQLite; the Vercel API uses PostgreSQL.
 
 ## Stack
 
 - **Frontend:** React 19, TypeScript, Vite 8, HTML5, CSS3, Tailwind CSS 4
-- **Backend:** Node.js 26, TypeScript, Express 5, built-in `node:sqlite`
+- **Backend:** Node.js, TypeScript, Express 5, built-in `node:sqlite` locally and `pg` on Vercel
 - **Authentication:** signed HS256 JWTs with a 12-hour expiry; passwords hashed with salted scrypt
-- **Database:** SQLite file with constraints, indexes, and transactions for booking and cancellation
+- **Database:** SQLite locally; PostgreSQL in production, both with transactions for booking and cancellation
 - **Tests:** Node's built-in test runner with business-rule and HTTP integration tests
 
-SQLite is a persistent database permitted by the assessment. It keeps local setup self-contained and lets the booking tests run against real SQL. Booking and cancellation each run inside an immediate transaction, so their seat and booking changes commit together. A production deployment with multiple machines would need a shared database such as PostgreSQL.
+SQLite is a persistent database permitted by the assessment. It keeps local setup self-contained and lets the booking tests run against real SQL. Production uses PostgreSQL because Vercel functions do not offer a persistent shared SQLite file. Booking and cancellation use a transaction, with row locks in PostgreSQL to prevent overselling.
 
 ## Local setup
 
@@ -41,6 +41,10 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. The frontend uses `http://localhost:3001` unless `VITE_API_URL` is set. For a different frontend origin, set `FRONTEND_ORIGIN` on the server to a comma-separated allowlist. Build with `cd client && npm run build`.
+
+## Vercel deployment
+
+Create two Vercel projects from this repository. Set the frontend root directory to `client` and the API root directory to `server`. Connect a PostgreSQL database to the API project and set `DATABASE_URL` (or `POSTGRES_URL`), `JWT_SECRET` (32 or more random characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `FRONTEND_ORIGIN` there. Set `VITE_API_URL` on the frontend to the API project's production URL and redeploy the frontend. The API's `src/index.ts` initializes the schema and exports the Express app for Vercel. The `npm run dev` entry point uses SQLite for local development.
 
 ## API
 
