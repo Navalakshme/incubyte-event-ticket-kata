@@ -1,5 +1,6 @@
 import pg, { type PoolClient } from 'pg';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { AppError, type Booking, type Event, type EventInput, type User } from './store.ts';
 
 const { Pool } = pg;
@@ -24,7 +25,13 @@ const bookingSql = 'SELECT b.*,e.name AS event_name,e.starts_at FROM bookings b 
 
 export class PostgresStore {
   private pool: InstanceType<typeof Pool>;
-  constructor(connectionString: string) { this.pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 30000 }); }
+  constructor(connectionString: string) {
+    const isSupabasePooler = new URL(connectionString).hostname.endsWith('.pooler.supabase.com');
+    const ssl = isSupabasePooler
+      ? { ca: readFileSync(new URL('../certs/prod-ca-2021.crt', import.meta.url), 'utf8'), rejectUnauthorized: true }
+      : undefined;
+    this.pool = new Pool({ connectionString, ssl, max: 5, idleTimeoutMillis: 30000 });
+  }
   async init() {
     await this.pool.query(`CREATE TABLE IF NOT EXISTS users (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('user','admin')));
       CREATE TABLE IF NOT EXISTS events (id BIGSERIAL PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, venue TEXT NOT NULL, category TEXT NOT NULL, starts_at TIMESTAMPTZ NOT NULL, price_cents BIGINT NOT NULL CHECK(price_cents >= 0), seats_available INTEGER NOT NULL CHECK(seats_available >= 0), deleted BOOLEAN NOT NULL DEFAULT FALSE);
