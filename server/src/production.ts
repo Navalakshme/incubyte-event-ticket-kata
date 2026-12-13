@@ -14,7 +14,6 @@ await store.init();
 const adminEmail = process.env.ADMIN_EMAIL;
 const adminPassword = process.env.ADMIN_PASSWORD;
 if (adminEmail && adminPassword) {
-  try { await store.register(adminEmail, adminPassword, 'admin'); console.log('Admin account created'); }
-  catch (error) { if (!String(error).includes('already registered')) throw error; }
+  await store.ensureAdmin(adminEmail, adminPassword);
 }
 export default createApp(store, secret);

@@ -22,6 +22,11 @@ const date = (value: unknown) => {
 const eventFrom = (r: Row): Event => ({ id: Number(r.id), code: String(r.code), name: String(r.name), venue: String(r.venue), category: String(r.category), startsAt: new Date(r.starts_at as string).toISOString(), priceCents: Number(r.price_cents), seatsAvailable: Number(r.seats_available) });
 const bookingFrom = (r: Row): Booking => ({ id: Number(r.id), userId: Number(r.user_id), eventId: Number(r.event_id), tickets: Number(r.tickets), totalCents: Number(r.total_cents), bookedAt: new Date(r.booked_at as string).toISOString(), status: r.status as Booking['status'], eventName: String(r.event_name), startsAt: new Date(r.starts_at as string).toISOString() });
 const bookingSql = 'SELECT b.*,e.name AS event_name,e.starts_at FROM bookings b JOIN events e ON e.id=b.event_id';
+const passwordHash = (password: string) => {
+  if (typeof password !== 'string' || password.length < 8) throw new AppError('Password must have at least 8 characters');
+  const salt = randomBytes(16).toString('hex');
+  return `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
+};
 
 export class PostgresStore {
   private pool: InstanceType<typeof Pool>;
@@ -40,12 +45,16 @@ export class PostgresStore {
       CREATE INDEX IF NOT EXISTS bookings_user_idx ON bookings(user_id);`);
   }
   async close() { await this.pool.end(); }
+  async ensureAdmin(emailValue: string, password: string): Promise<void> {
+    const email = text(emailValue, 'Email').toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw new AppError('Invalid email');
+    await this.pool.query(`INSERT INTO users(email,password_hash,role) VALUES($1,$2,'admin')
+      ON CONFLICT(email) DO UPDATE SET password_hash=EXCLUDED.password_hash,role='admin'`, [email, passwordHash(password)]);
+  }
   async register(emailValue: string, password: string, role: User['role'] = 'user'): Promise<User> {
     const email = text(emailValue, 'Email').toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new AppError('Invalid email');
-    if (typeof password !== 'string' || password.length < 8) throw new AppError('Password must have at least 8 characters');
-    const salt = randomBytes(16).toString('hex');
-    const hash = `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
+    const hash = passwordHash(password);
     try {
       const { rows } = await this.pool.query('INSERT INTO users(email,password_hash,role) VALUES($1,$2,$3) RETURNING id,email,role', [email, hash, role]);
       return { id: Number(rows[0].id), email, role };
