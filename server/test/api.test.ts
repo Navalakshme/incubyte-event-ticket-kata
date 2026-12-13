@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { createApp } from '../src/app.ts';
+import { createApp } from '../src/http.ts';
 import { TicketStore } from '../src/store.ts';
 
 test('HTTP auth, admin permissions, booking and cancellation flow', async () => {

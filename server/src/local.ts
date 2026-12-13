@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { TicketStore } from './store.ts';
-import { createApp } from './app.ts';
+import { createApp } from './http.ts';
 
 const secret = process.env.JWT_SECRET;
 if (!secret || secret.length < 32) throw new Error('Set JWT_SECRET to at least 32 characters');

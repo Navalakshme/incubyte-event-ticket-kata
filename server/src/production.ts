@@ -1,4 +1,4 @@
-import { createApp } from './app.ts';
+import { createApp } from './http.ts';
 import { PostgresStore } from './postgres.ts';
 
 const secret = process.env.JWT_SECRET;
