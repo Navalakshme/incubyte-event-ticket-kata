@@ -6,7 +6,8 @@
     "dev": "node --watch src/local.ts",
     "start": "node src/local.ts",
     "test": "node --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "express": "^5.2.1",
