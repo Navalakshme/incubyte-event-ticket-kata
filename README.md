@@ -44,7 +44,7 @@ Open `http://localhost:5173`. The frontend uses `http://localhost:3001` unless `
 
 ## Vercel deployment
 
-Create two Vercel projects from this repository. Set the frontend root directory to `client` and the API root directory to `server`. Connect a PostgreSQL database to the API project and set `DATABASE_URL` (or `POSTGRES_URL`), `JWT_SECRET` (32 or more random characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `FRONTEND_ORIGIN` there. Set `VITE_API_URL` on the frontend to the API project's production URL and redeploy the frontend. The API's `src/index.ts` initializes the schema and exports the Express app for Vercel. The `npm run dev` entry point uses SQLite for local development.
+Create two Vercel projects from this repository. Set the frontend root directory to `client` and the API root directory to `server`. The production database is a dedicated Supabase PostgreSQL project. Use its **Transaction pooler** connection string for `DATABASE_URL` on the API project; replace `[YOUR-DATABASE-PASSWORD]` with the URL-encoded database password, and use TLS (`?sslmode=require`). Keep the connection string in an encrypted Vercel environment variable, never in Git or the frontend bundle. Set `JWT_SECRET` (32 or more random characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `FRONTEND_ORIGIN` on the API. Set `VITE_API_URL` on the frontend to the API project's production URL and redeploy the frontend. The API's `src/index.ts` initializes the schema and exports the Express app for Vercel. The `npm run dev` entry point uses SQLite for local development. User accounts are stored in Supabase PostgreSQL by the Express API; this app does not use Supabase Auth or expose database credentials to the browser.
 
 ## API
 
