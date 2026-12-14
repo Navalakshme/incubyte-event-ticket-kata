@@ -74,7 +74,16 @@ Tested on 12 December 2026 with Node 26.13.1: **7 tests passed**, TypeScript che
 
 ## Screenshots
 
-Final screenshots of the sign-in, discover, booking, and admin views must be added to `screenshots/` before submission. The interface has been visually checked in a desktop browser and the booking flow was exercised there.
+Screenshots are from an isolated local SQLite run with fictional accounts and events:
+
+- [Sign in](screenshots/01-sign-in.webp)
+- [Manage events](screenshots/02-admin-events.webp)
+- [Discover and filter events](screenshots/03-discover.webp)
+- [Choose tickets](screenshots/04-book-tickets.webp)
+- [Booking confirmed](screenshots/05-booking-confirmed.webp)
+- [Booking cancelled](screenshots/06-booking-cancelled.webp)
+
+A fresh desktop browser run on 14 December verified organizer creation, editing and adding seats; attendee registration, search, booking and cancellation; restoration of available seats; and return to sign-in when a session expires. The backend suite still passes all seven tests, and the TypeScript and production build checks pass.
 
 ## My AI Usage
 
@@ -89,6 +98,6 @@ Commits that used AI include a `Co-authored-by: ChatGPT Codex <AI@users.noreply.
 - [x] TDD red and green commits with AI co-author trailers
 - [x] Local setup and test report
 - [ ] Original complete AI chat history exports or public share links for every session
-- [ ] Final application screenshots
+- [x] Final application screenshots
 - [ ] Public repository link or verified Git bundle and actual submission form
 - [ ] Optional live deployment
